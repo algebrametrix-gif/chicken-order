@@ -1,0 +1,99 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fresh Chicken Order | Thrippunithura</title>
+<meta name="claude:search" content="Online order page for a chicken shop. Customers choose chilled or frozen cuts by weight, share their location, see delivery charge and GST, and send the order on WhatsApp. Green and white layout.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--g:#0b6b41;--bg:#fff;--soft:#edf7f1;--ink:#14281e;--line:#cfe5d8;--on:#fff;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--g:#4ccf8d;--bg:#0f1d16;--soft:#17291f;--ink:#e9f5ee;--line:#2c4738;--on:#062515;color-scheme:dark}}
+:root[data-theme=dark]{--g:#4ccf8d;--bg:#0f1d16;--soft:#17291f;--ink:#e9f5ee;--line:#2c4738;--on:#062515;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+html{scroll-behavior:smooth;scroll-padding-top:70px}header{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;background:var(--bg);border-bottom:2px solid var(--g);padding:10px 16px}nav,main,.wrap{max-width:640px;margin:auto}main{padding:16px}nav{display:flex;flex-wrap:wrap;gap:14px;align-items:center}nav b{font:800 1.3rem 'Baloo 2',sans-serif;color:var(--g);margin-right:auto}nav a{color:var(--ink);text-decoration:none;font-weight:600}.hero{background:var(--g);color:var(--on);padding:48px 16px}.hero h1{font-size:2.6rem}.hero a{display:inline-block;background:var(--bg);color:var(--g);border-radius:10px;padding:11px 18px;font-weight:700;text-decoration:none;margin:6px 8px 0 0}footer{background:var(--g);color:var(--on);padding:28px 16px;margin-top:24px}footer a{color:inherit}
+h1,h2{font-family:'Baloo 2',sans-serif;line-height:1.15;margin:0}h1{font-size:2rem}h2{font-size:1.35rem;margin:24px 0 10px;color:var(--g)}
+.tabs{display:flex;gap:8px}.tabs button{flex:1}
+button,.send{font:600 1rem system-ui;border:2px solid var(--g);border-radius:10px;padding:10px;background:var(--bg);color:var(--g);cursor:pointer}
+button[aria-pressed=true],.send{background:var(--g);color:var(--on)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.row small{display:block;color:var(--g)}
+input,textarea{font:inherit;width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);margin-bottom:8px}
+.row input{width:96px;margin:0;text-align:right}
+#bill{background:var(--soft);border-radius:12px;padding:6px 14px;margin:20px 0 12px}#bill .row:last-child{font:800 1.3rem 'Baloo 2',sans-serif;border:0}
+.send{display:block;text-align:center;text-decoration:none}.send[aria-disabled=true]{opacity:.45}
+</style>
+<header><nav><b>Fresh Chicken</b><a href="#order">Order</a><a href="#about">About</a><a href="#contact">Contact</a></nav></header>
+<section class="hero"><div class="wrap"><h1>Fresh chicken, delivered to your door</h1><p>Chilled and frozen cuts from Thrippunithura. Free delivery within 5 km. We deliver up to 8 km.</p><a href="#order">Order now</a><a href="https://wa.me/919544544401" target="_blank" rel="noopener">Chat on WhatsApp</a></div></section>
+<main id="order">
+<h2>Choose your chicken</h2>
+<div class="tabs"><button id="tC" aria-pressed="true">Chilled</button><button id="tF" aria-pressed="false">Frozen</button></div>
+<div id="items"></div>
+<textarea id="note" placeholder="Cutting instructions (for custom cuts)"></textarea>
+<h2>Your details</h2>
+<input id="name" placeholder="First name" autocomplete="given-name">
+<input id="phone" placeholder="10-digit mobile number" inputmode="numeric" autocomplete="tel">
+<input id="addr" placeholder="House name, street, landmark">
+<button id="gps">Share my location</button>
+<p id="locMsg" role="status">Or paste a Google Maps link or coordinates below.</p>
+<input id="paste" placeholder="e.g. 9.9312, 76.3401">
+<div id="bill"></div>
+<a class="send" id="send" target="_blank" rel="noopener" aria-disabled="true">Send order on WhatsApp</a>
+<p id="need"></p>
+<p><small>Distance is estimated. We confirm the final bill on WhatsApp.</small></p>
+<section id="about"><h2>About our shop</h2><p>We are a chicken shop on Market Road, Mekkara, Thrippunithura. Choose whole chicken, boneless breast, whole legs, wings, lollipop or custom cuts, chilled or frozen, in the weight you need.</p><p>Delivery is free within 5 km. Beyond that, it costs ₹3.50 for each extra kilometre. We deliver up to 8 km.</p></section>
+</main>
+<footer id="contact"><div class="wrap"><h1>Fresh Chicken</h1><p>28/125b, Market Rd, Dhanvantri Nagar, Mekkara, Thrippunithura, Ernakulam, Kochi, Kerala 682301</p><p>WhatsApp: <a href="https://wa.me/919544544401" target="_blank" rel="noopener">+91 95445 44401</a></p></div></footer>
+<script>
+// SHOP SETTINGS: edit these
+const SHOP={lat:9.9268882,lng:76.3585563}, WA='919544544401';
+const GST={Chilled:0,Frozen:5};      // percent
+const MAX_KM=8, FREE_KM=5, PER_KM=3.5, ROAD=1.3; // ROAD converts straight line to approx road distance
+const ITEMS=[['Whole Chicken',290],['Premium Boneless Breast',460],['Whole Legs',340],['Chicken Wings',280],['Chicken Lollipop',360],['Custom Chicken Cuts',290]];
+const $=id=>document.getElementById(id), r=n=>Math.round(n*100)/100, rs=n=>'₹'+n.toFixed(2);
+let type='Chilled', loc=null; const qty={};
+function list(){
+ $('items').innerHTML=ITEMS.map(([n,p],i)=>`<label class="row"><span>${n}<small>₹${p} per kg</small></span><span><input type="number" min="0" step="0.1" inputmode="decimal" data-k="${type}|${i}" value="${qty[type+'|'+i]||''}" placeholder="kg" aria-label="${n} in kg"></span></label>`).join('');
+}
+$('items').oninput=e=>{qty[e.target.dataset.k]=e.target.value;calc()};
+for(const t of ['Chilled','Frozen'])$('t'+t[0]).onclick=()=>{type=t;$('tC').setAttribute('aria-pressed',t==='Chilled');$('tF').setAttribute('aria-pressed',t==='Frozen');list()};
+function setLoc(lat,lng){
+ const d=x=>x*Math.PI/180, a=Math.sin(d(lat-SHOP.lat)/2)**2+Math.cos(d(lat))*Math.cos(d(SHOP.lat))*Math.sin(d(lng-SHOP.lng)/2)**2;
+ loc={lat,lng,km:r(12742*Math.asin(Math.sqrt(a))*ROAD)};
+ $('locMsg').textContent=`Location set: about ${loc.km} km from the shop.`;calc();
+}
+$('gps').onclick=()=>{
+ const fail=()=>$('locMsg').textContent='Could not get your location. Allow location access, or paste a map link or coordinates below.';
+ if(!navigator.geolocation)return fail();
+ $('locMsg').textContent='Finding your location…';
+ navigator.geolocation.getCurrentPosition(p=>setLoc(p.coords.latitude,p.coords.longitude),fail,{enableHighAccuracy:true,timeout:10000});
+};
+$('paste').oninput=e=>{
+ let s=e.target.value;try{s=decodeURIComponent(s)}catch{}
+ const m=s.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||s.match(/(-?\d{1,2}\.\d{3,})\s*,\s*\+?(-?\d{1,3}\.\d{3,})/);
+ if(m)return setLoc(+m[1],+m[2]);
+ loc=null;$('locMsg').textContent='No coordinates found. Short map links do not work; paste numbers like 9.9312, 76.3401.';calc();
+};
+function calc(){
+ let food=0,tax=0;const lines=[];
+ for(const k in qty){const kg=+qty[k];if(!(kg>0))continue;
+  const [t,i]=k.split('|'),[n,p]=ITEMS[i],amt=r(kg*p);
+  food+=amt;tax+=amt*GST[t]/100;lines.push([`${t} ${n}, ${kg} kg`,amt,GST[t]]);}
+ const extra=loc?Math.max(0,loc.km-FREE_KM):0, del=lines.length?r(extra*PER_KM):0;
+ // delivery is taxed at the highest rate among the items
+ const dt=del*Math.max(0,...lines.map(l=>l[2]))/100;
+ tax=r(tax+dt);const total=r(food+del+tax);
+ const row=(a,b)=>`<div class="row"><span>${a}</span><span>${b}</span></div>`;
+ $('bill').innerHTML=lines.map(l=>row(l[0],rs(l[1]))).join('')+row('Delivery',loc?(loc.km>MAX_KM?'Not available':del?rs(del):'Free'):'Confirmed on WhatsApp')+row('GST',rs(tax))+row('Total',rs(total));
+ const name=$('name').value.trim(),ph=$('phone').value.replace(/\D/g,'').slice(-10),addr=$('addr').value.trim();
+ const miss=[!lines.length&&'weight for an item',!name&&'your name',ph.length<10&&'mobile number',!loc&&!addr&&'your address or location'].filter(Boolean);
+ const far=loc&&loc.km>MAX_KM;
+ $('need').textContent=far?`Sorry, we deliver only up to ${MAX_KM} km. You are about ${loc.km} km away.`:miss.length?'Add '+miss.join(', ')+' to send your order.':'';
+ $('send').setAttribute('aria-disabled',far||miss.length>0);
+ if(far||miss.length)return $('send').removeAttribute('href');
+ const msg=['*New order*','Name: '+name,'Mobile: '+ph,'Address: '+(addr||'-'),loc?`Map: https://maps.google.com/?q=${loc.lat},${loc.lng}\nDistance: about ${loc.km} km`:'Location: I will share it in this chat','',...lines.map(l=>`${l[0]} = ${rs(l[1])}`),'Delivery: '+(loc?rs(del):'to be confirmed'),'GST: '+rs(tax),'*Total: '+rs(total)+(loc?'':' + delivery')+'*'];
+ if($('note').value.trim())msg.push('Note: '+$('note').value.trim());
+ $('send').href=`https://wa.me/${WA}?text=${encodeURIComponent(msg.join('\n'))}`;
+}
+for(const id of ['name','phone','addr','note'])$(id).oninput=calc;
+$('send').onclick=()=>{if(!$('send').hasAttribute('href'))$('need').scrollIntoView({block:'center'})};
+list();calc();
+</script>
